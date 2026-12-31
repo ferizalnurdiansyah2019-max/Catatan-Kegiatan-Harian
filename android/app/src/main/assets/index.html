@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catatan Kegiatan</title>
+<link rel="icon" href="logo.webp">
+<link rel="apple-touch-icon" href="logo.webp">
+<meta name="theme-color" content="#5c7a3a">
+<style>
+:root{--bg:#eef0e2;--kartu:#fbfbf4;--kartu2:#dde3c8;--teks:#2e3a24;--redup:#75805f;--utama:#5c7a3a;--utamaTeks:#fbfbf4;--aksen:#b5651d;--bahaya:#b03a2e;--peringatan:#d4a017;--selesaiBg:#dfeccb;--jalanBg:#e2e8d8}
+body[data-tema="vintageHijau"]{--bg:#eef0e2;--kartu:#fbfbf4;--kartu2:#dde3c8;--teks:#2e3a24;--redup:#75805f;--utama:#5c7a3a;--utamaTeks:#fbfbf4;--aksen:#b5651d;--bahaya:#b03a2e;--peringatan:#d4a017;--selesaiBg:#dfeccb;--jalanBg:#e2e8d8}
+body[data-tema="laut"]{--bg:#e8f4f8;--kartu:#ffffff;--kartu2:#cfe8f2;--teks:#12384a;--redup:#5f8598;--utama:#0e7c9c;--utamaTeks:#ffffff;--aksen:#5c7a3a;--bahaya:#dc2626;--peringatan:#d97706;--selesaiBg:#d3f0e2;--jalanBg:#d6ecfa}
+body[data-tema="mint"]{--bg:#e6f2ec;--kartu:#f7fbf8;--kartu2:#cfe6da;--teks:#234034;--redup:#6d8a7c;--utama:#3f7d63;--utamaTeks:#f7fbf8;--aksen:#b5651d;--bahaya:#b03a2e;--peringatan:#d4a017;--selesaiBg:#d2ecdd;--jalanBg:#dcefe8}
+body[data-tema="pasir"]{--bg:#f4ecdd;--kartu:#fffaf1;--kartu2:#e7dbc4;--teks:#453723;--redup:#97835f;--utama:#8a7a3a;--utamaTeks:#fffaf1;--aksen:#0e7c9c;--bahaya:#b03a2e;--peringatan:#c98a1b;--selesaiBg:#e8eccc;--jalanBg:#e6e2cf}
+body[data-tema="langit"]{--bg:#e9eef7;--kartu:#fbfcff;--kartu2:#d3deef;--teks:#263650;--redup:#71829d;--utama:#5b7fa6;--utamaTeks:#fbfcff;--aksen:#7a9a5b;--bahaya:#b03a2e;--peringatan:#d4a017;--selesaiBg:#dbe9d8;--jalanBg:#dbe6f5}
+body[data-tema="rimbaMalam"]{--bg:#1c2118;--kartu:#2a3122;--kartu2:#3d4630;--teks:#f0ead8;--redup:#b3ab90;--utama:#a8b87a;--utamaTeks:#1c2118;--aksen:#c98a4b;--bahaya:#e0654f;--peringatan:#e5c15c;--selesaiBg:#33452c;--jalanBg:#2e3d33}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;background:var(--bg);color:var(--teks);padding:16px;padding-bottom:104px;max-width:560px;transition:background .3s}
+.kepala{background:var(--utama);border-radius:24px;padding:20px;color:var(--utamaTeks)}
+.kepala h1{font-size:25px;margin:0}.kepala p{margin:5px 0 0;font-size:13px;opacity:.9;color:var(--utamaTeks)}
+p{color:var(--redup);font-size:13px;line-height:1.55}
+.segmen{display:flex;background:var(--kartu);border-radius:14px;padding:5px;margin:14px 0}
+.segmen button{flex:1;padding:11px 2px;border:0;border-radius:10px;background:none;color:var(--redup);font-weight:800;font-size:13px;cursor:pointer}
+.segmen button.active{background:var(--utama);color:var(--utamaTeks)}
+.plan{background:#2563eb;border-radius:18px;padding:14px;margin-bottom:14px;color:#fff}
+.score{display:flex;justify-content:space-between;gap:8px;background:var(--kartu);padding:13px;border-radius:14px;margin-bottom:12px;font-size:14px}
+.card{background:var(--kartu);border-radius:18px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;border-left:5px solid var(--utama);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.card.fleksibel{border-color:#3b82f6}.card.insidental{border-color:var(--peringatan)}
+.card.mendatang{border-color:var(--aksen)}
+.card.selesai{background:var(--selesaiBg)}.card.berjalan{background:var(--jalanBg);border-color:#3b82f6}
+.card.batal{opacity:.75;border-color:var(--bahaya)}
+.time{font-weight:800;min-width:70px;text-align:center;font-size:16px;background:var(--bg);border-radius:10px;padding:8px 4px;border:1px dashed var(--redup);cursor:pointer}
+.time span{display:block;font-size:11px;color:var(--redup);font-weight:400}
+.info{flex:1;min-width:0}.info b{font-size:16px;display:block;line-height:1.3}
+.info small{display:block;color:var(--redup);font-size:12px;line-height:1.4;margin-top:2px}
+.badgeKet{display:inline-block;font-size:11px;font-weight:800;padding:4px 8px;border-radius:20px;margin-top:6px}
+.badgeSelesai{background:var(--utama);color:var(--utamaTeks)}.badgeBerjalan{background:#3b82f6;color:#fff}
+.badgeBatal,.badgeTunda{background:var(--bahaya);color:#fff}
+.badgeHari{background:var(--aksen);color:#fff}
+.btnWrap{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.btn{border:0;border-radius:10px;padding:11px 12px;font-weight:700;cursor:pointer;font-size:12px;min-width:78px}
+.btn-mulai{background:#3b82f6;color:#fff}.btn-done{background:var(--utama);color:var(--utamaTeks)}
+.btn-tunda{background:var(--bahaya);color:#fff}.btn-abu{background:var(--kartu2);color:var(--teks)}
+input,select{width:100%;padding:12px;border-radius:12px;border:0;background:var(--kartu2);color:var(--teks);margin-bottom:8px;font-size:14px}
+label{font-size:12px;color:var(--redup);font-weight:700;display:block;margin-bottom:4px}
+.baris{display:flex;gap:8px}.baris>*{flex:1}
+.kotak{display:none;background:var(--kartu);padding:16px;border-radius:18px;margin-top:14px;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.empty{text-align:center;padding:24px;color:var(--redup);font-size:13px;line-height:1.6}
+.judulSeksi{margin:20px 0 10px;font-size:17px}
+.tombolBawahDaftar{display:flex;gap:8px;margin-top:14px}
+.tombolBawahDaftar button{flex:1;padding:15px;border-radius:14px;border:0;font-weight:800;font-size:14px;cursor:pointer}
+.menuItem{width:100%;text-align:left;background:var(--kartu);color:var(--teks);border:0;border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer}
+.menuItem b{font-size:15px;display:block}.menuItem small{color:var(--redup);font-size:12px}
+.menuItem .kanan{float:right;color:var(--redup);font-size:18px}
+.pemilihTahun{display:flex;justify-content:space-between;align-items:center;background:var(--kartu);border-radius:16px;padding:10px;margin:14px 0}
+.pemilihTahun b{font-size:20px}
+.pemilihTahun button{background:var(--kartu2);color:var(--teks);border:0;width:46px;height:46px;border-radius:13px;font-size:20px;font-weight:800;cursor:pointer}
+.tambahTarget{display:flex;gap:8px;margin-bottom:14px}
+.tambahTarget input{margin:0;flex:1;padding:15px;font-size:15px;background:var(--kartu)}
+.tambahTarget button{background:var(--utama);color:var(--utamaTeks);border:0;border-radius:14px;padding:0 20px;font-weight:900;font-size:15px;cursor:pointer}
+.targetCard{background:var(--kartu);border-radius:18px;padding:16px;margin-bottom:11px;border-left:5px solid var(--aksen);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.targetCard.tercapai{background:var(--selesaiBg);border-color:var(--utama)}
+.kepalaTarget{display:flex;gap:12px;align-items:flex-start}
+.cekLangsung{width:31px;height:31px;border-radius:10px;border:2px solid var(--utama);background:none;color:var(--utamaTeks);font-weight:900;font-size:17px;flex-shrink:0;cursor:pointer;margin-top:1px}
+.cekLangsung.sudah{background:var(--utama)}
+.isiTarget{flex:1;min-width:0;cursor:pointer}
+.judulTarget{font-size:16px;font-weight:800;line-height:1.3}
+.targetCard.tercapai .judulTarget{text-decoration:line-through;opacity:.75}
+.barLuar{background:var(--bg);border-radius:99px;height:12px;margin:11px 0 6px;overflow:hidden}
+.barDalam{background:var(--utama);height:100%;transition:width .3s}
+.chip{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--kartu2);color:var(--teks);margin-right:4px;margin-top:5px}
+.tombolBaris{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.tombolBaris button{flex:1;padding:11px 4px;border:0;border-radius:11px;font-weight:800;font-size:13px;background:var(--kartu2);color:var(--teks);cursor:pointer;white-space:nowrap}
+.tombolBaris button.utama{background:var(--utama);color:var(--utamaTeks)}
+.pilihanUkuran{display:flex;gap:7px;margin-top:14px}
+.pilihanUkuran button{flex:1;padding:10px 2px;border-radius:99px;border:1px solid var(--kartu2);background:none;color:var(--redup);font-weight:800;font-size:12px;cursor:pointer}
+.pilihanUkuran button.pilih{background:var(--utama);color:var(--utamaTeks);border-color:var(--utama)}
+.cekList{margin-top:14px;border-top:1px solid var(--kartu2);padding-top:12px}
+.cekItem{display:flex;align-items:center;gap:11px;padding:9px 2px;font-size:14px}
+.cekItem .kotakCek{width:27px;height:27px;border-radius:8px;border:2px solid var(--utama);background:none;color:var(--utamaTeks);font-weight:900;font-size:15px;flex-shrink:0;cursor:pointer}
+.cekItem.sudah .kotakCek{background:var(--utama)}
+.cekItem.sudah .teksCek{text-decoration:line-through;color:var(--redup)}
+.cekItem .teksCek{flex:1}
+.cekItem .hapusCek{background:none;border:0;color:var(--redup);font-size:16px;cursor:pointer}
+.tambahCek{display:flex;gap:8px;margin-top:9px}
+.tambahCek input{margin:0;flex:1}
+.tambahCek button{background:var(--utama);color:var(--utamaTeks);border:0;border-radius:12px;padding:0 17px;font-weight:900;font-size:17px;cursor:pointer}
+.kalKepala{display:flex;justify-content:space-between;align-items:center;margin:14px 0 12px}
+.kalKepala b{font-size:17px}
+.kalKepala button{background:var(--kartu);color:var(--teks);border:0;width:42px;height:42px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer}
+.kalGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.kalHari{text-align:center;font-size:11px;color:var(--redup);font-weight:800;padding:4px 0}
+.kalTgl{aspect-ratio:1;border:0;border-radius:13px;background:var(--kartu);color:var(--teks);font-weight:700;font-size:14px;position:relative;cursor:pointer}
+.kalTgl.kosong{background:none;cursor:default}
+.kalTgl.hariIni{outline:2px solid var(--utama)}
+.kalTgl.dipilih{background:var(--utama);color:var(--utamaTeks)}
+.kalTgl .titik{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--peringatan)}
+.kalTgl .titikUngu{position:absolute;bottom:6px;left:calc(50% + 8px);width:6px;height:6px;border-radius:50%;background:var(--aksen)}
+.logItem{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--kartu2);font-size:13px;line-height:1.45;align-items:center}
+.logJam{font-weight:800;min-width:52px}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
+.statKotak{background:var(--kartu);border-radius:16px;padding:15px}
+.statKotak b{font-size:21px;display:block}.statKotak small{color:var(--redup);font-size:12px}
+.temaGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.temaBtn{border:2px solid transparent;border-radius:16px;padding:13px 4px;font-weight:800;font-size:12px;cursor:pointer}
+.temaBtn.pilih{border-color:var(--utama);transform:scale(1.03)}
+.navBawah{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:532px;background:var(--kartu);border:1px solid var(--kartu2);border-radius:999px;display:flex;padding:7px;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.navBawah button{flex:1;background:none;border:0;color:var(--redup);font-weight:800;padding:9px 1px;border-radius:999px;font-size:11px;cursor:pointer}
+.navBawah button span{display:block;font-size:19px;margin-bottom:2px}
+.navBawah button.active{background:var(--utama);color:var(--utamaTeks)}
+#popup{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:999;align-items:center;justify-content:center;padding:20px}
+#popup.show{display:flex}
+.popupBox{background:#fff;color:#000;border-radius:24px;padding:22px;width:100%;max-width:380px;text-align:center}
+.popupBox .jamBesar{font-size:52px;font-weight:900;margin:6px 0}
+.popupBtn{width:100%;padding:14px;border-radius:14px;border:0;font-weight:900;font-size:15px;margin-top:8px;cursor:pointer}
+.btnMulai{background:#3b82f6;color:#fff}.btnSelesai{background:#22c55e}
+.btnTunda{background:#ef4444;color:#fff}.btnLewati{background:#e2e8f0;color:#475569}
+#overlayTunda{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:998;align-items:flex-end;justify-content:center}
+#overlayTunda.show{display:flex}
+#sheetTunda{background:var(--kartu);color:var(--teks);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:16px 16px 24px}
+.handle{width:44px;height:5px;background:var(--redup);border-radius:20px;margin:0 auto 14px}
+.sheetBtn{width:100%;padding:14px;border-radius:14px;border:0;font-weight:800;margin-top:9px;cursor:pointer;font-size:15px}
+.toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:104px;background:var(--utama);color:var(--utamaTeks);font-weight:800;padding:12px 20px;border-radius:999px;z-index:120;font-size:14px}
+</style>
+</head>
+<body>
+<div class="kepala"><h1 id="judulHalaman">Kegiatan</h1><p id="tgl"></p></div>
+
+<div id="hal-kegiatan">
+<div class="segmen">
+<button id="seg-hari" class="active" onclick="pilihHari(0)">Hari Ini</button>
+<button id="seg-besok" onclick="pilihHari(1)">Besok</button>
+<button id="seg-mendatang" onclick="pilihHari(2)">Mendatang</button>
+</div>
+<div id="bagianHarian">
+<div class="plan" id="planBox"><b>Persiapan Besok</b>
+<button onclick="siapkanBesok()" style="display:block;background:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:800;margin-top:8px">Salin Hari Ini ke Besok</button></div>
+<div class="score"><div>Terlaksana <b id="skor">0/0</b></div><div>Sholat <b id="sholat">0/5</b></div><div id="statusHari">Hari Ini</div></div>
+<div id="list"></div>
+<div class="kotak" id="form">
+<h3 style="margin:0 0 10px">Tambah Agenda</h3>
+<input id="nama" placeholder="Judul agenda">
+<select id="jenis"><option value="wajib">Wajib</option><option value="fleksibel">Fleksibel</option><option value="insidental" selected>Insidental</option></select>
+<div class="baris">
+<div><label>Jam mulai</label><input id="jam" type="time" value="10:00"></div>
+<div><label>Durasi (menit)</label><input id="durasi" type="number" value="30"></div>
+</div>
+<input id="ket" placeholder="Keterangan">
+<button class="btn btn-done" style="width:100%;padding:13px" onclick="tambah()">Simpan</button>
+</div>
+<div class="tombolBawahDaftar">
+<button style="background:var(--utama);color:var(--utamaTeks)" onclick="toggleForm()">+ Tambah Agenda</button>
+<button style="background:var(--kartu);color:var(--teks)" onclick="resetHari()">Atur Ulang</button>
+</div>
+</div>
+<div id="bagianMendatang" style="display:none">
+<div id="listMendatang"></div>
+<div class="kotak" style="display:block">
+<h3 style="margin:0 0 10px">Tambah Janjian</h3>
+<input id="mdNama" placeholder="Judul janjian">
+<div class="baris">
+<div><label>Tanggal</label><input id="mdTanggal" type="date"></div>
+<div><label>Jam mulai</label><input id="mdJam" type="time" value="10:00"></div>
+</div>
+<div class="baris">
+<div><label>Durasi (menit)</label><input id="mdDurasi" type="number" value="60"></div>
+<div><label>Tempat</label><input id="mdTempat" placeholder="Tempat"></div>
+</div>
+<button class="btn btn-done" style="width:100%;padding:13px" onclick="tambahMendatang()">Simpan Janjian</button>
+</div>
+</div>
+</div>
+
+<div id="hal-target" style="display:none">
+<div class="pemilihTahun">
+<button onclick="geserTahun(-1)">‹</button>
+<div style="text-align:center"><b id="judulTahun">2027</b><br><small style="color:var(--redup)" id="keteranganTahun"></small></div>
+<button onclick="geserTahun(1)">›</button>
+</div>
+<div class="tambahTarget">
+<input id="tNama" placeholder="Tulis targetmu..." onkeydown="if(event.key==='Enter')tambahTarget()">
+<button onclick="tambahTarget()">Simpan</button>
+</div>
+<div class="score"><div>Tercapai <b id="skorTarget">0/0</b></div><div id="sisaTahun"></div></div>
+<div id="listTarget"></div>
+</div>
+
+<div id="hal-riwayat" style="display:none">
+<div class="kalKepala"><button onclick="geserBulan(-1)">‹</button><b id="judulBulan"></b><button onclick="geserBulan(1)">›</button></div>
+<div class="kalGrid" id="kalGrid"></div>
+<div id="detailTanggal" style="margin-top:16px"></div>
+</div>
+
+<div id="hal-badan" style="display:none">
+<div class="statGrid">
+<div class="statKotak"><b id="statBB">-</b><small>Berat badan terakhir</small></div>
+<div class="statKotak"><b id="statLingkar">-</b><small>Lingkar perut terakhir</small></div>
+<div class="statKotak"><b id="statBMI">-</b><small>BMI <span id="statKategoriBMI"></span></small></div>
+<div class="statKotak"><b id="statKebutuhan">-</b><small>Kebutuhan kalori per hari</small></div>
+<div class="statKotak"><b id="statMasuk">0 kkal</b><small>Kalori masuk hari ini</small></div>
+<div class="statKotak"><b id="statKeluar">0 kkal</b><small>Kalori terbakar hari ini</small></div>
+</div>
+<div class="score"><div>Sisa jatah hari ini</div><b id="statSisa">-</b></div>
+<h3 class="judulSeksi">Catat Hari Ini</h3>
+<div class="kotak" style="display:block">
+<div class="baris">
+<div><label>Berat badan (kg)</label><input id="bbHari" type="number" step="0.1" placeholder="kg"></div>
+<div><label>Lingkar perut (cm)</label><input id="lingkarHari" type="number" step="0.1" placeholder="cm"></div>
+</div>
+<button class="btn btn-done" style="width:100%;padding:13px" onclick="simpanUkuranHariIni()">Simpan</button>
+<div id="catatanHariIni"></div>
+</div>
+<h3 class="judulSeksi">Olahraga</h3>
+<div class="kotak" style="display:block">
+<select id="oJenis" onchange="gantiJenisOlahraga()">
+<option value="Lari">Lari</option><option value="Jalan kaki">Jalan kaki</option>
+<option value="Bersepeda">Bersepeda</option><option value="Renang">Renang</option>
+<option value="Latihan beban">Latihan beban</option><option value="Lainnya">Lainnya</option>
+</select>
+<div class="baris" id="barisJarak">
+<div><label>Jarak (km)</label><input id="oJarak" type="number" step="0.01" placeholder="km"></div>
+<div><label>Pace (menit/km)</label><input id="oPace" placeholder="menit/km"></div>
+</div>
+<div class="baris">
+<div><label>Durasi (menit)</label><input id="oMenit" type="number" step="0.1" placeholder="menit"></div>
+<div><label>Kalori terbakar (kkal)</label><input id="oKalori" type="number" placeholder="kkal"></div>
+</div>
+<input id="oCatatan" placeholder="Catatan">
+<button class="btn btn-done" style="width:100%;padding:13px" onclick="tambahOlahraga()">+ Catat Olahraga</button>
+<div id="listOlahraga"></div>
+</div>
+<h3 class="judulSeksi">Makan</h3>
+<div class="kotak" style="display:block">
+<div class="baris">
+<div style="flex:2"><label>Nama makanan</label><input id="mNama" placeholder="Nama makanan"></div>
+<div><label>Kalori (kkal)</label><input id="mKalori" type="number" placeholder="kkal"></div>
+</div>
+<button class="btn btn-done" style="width:100%;padding:13px" onclick="tambahMakan()">+ Catat Makan</button>
+<div id="listMakan"></div>
+</div>
+<h3 class="judulSeksi">Data Tetap</h3>
+<div class="kotak" style="display:block">
+<div id="ringkasanProfil"></div>
+<div id="formProfil">
+<div class="baris">
+<div><label>Tinggi badan (cm)</label><input id="pTB" type="number" placeholder="cm"></div>
+<div><label>Tanggal lahir</label><input id="pLahir" type="date"></div>
+</div>
+<div class="baris">
+<div><label>Jenis kelamin</label>
+<select id="pJK"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+<div><label>Aktivitas harian</label>
+<select id="pAktivitas">
+<option value="1.2">Ringan</option><option value="1.375" selected>Sedang</option>
+<option value="1.55">Aktif</option><option value="1.725">Sangat aktif</option>
+</select></div>
+</div>
+<button class="btn btn-done" style="width:100%;padding:13px" onclick="simpanProfil()">Simpan</button>
+</div>
+</div>
+</div>
+
+<div id="hal-atur" style="display:none">
+<h3 class="judulSeksi">Tema</h3>
+<div class="temaGrid" id="temaGrid"></div>
+<h3 class="judulSeksi">Pengaturan</h3>
+<button class="menuItem" onclick="aktifkanNotifikasi()"><span class="kanan">›</span><b>🔔 Izin Notifikasi</b><small id="statusNotif"></small></button>
+<button class="menuItem" onclick="tesBunyi()"><span class="kanan">›</span><b>🔊 Tes Bunyi dan Popup</b></button>
+<button class="menuItem" onclick="eksporData()"><span class="kanan">›</span><b>💾 Cadangkan Data</b></button>
+<button class="menuItem" onclick="imporData()"><span class="kanan">›</span><b>📥 Pulihkan Data</b></button>
+<button class="menuItem" onclick="resetHari()"><span class="kanan">›</span><b>↺ Atur Ulang Hari Ini</b></button>
+</div>
+
+<div class="navBawah">
+<button id="nav-kegiatan" class="active" onclick="pindah('kegiatan')"><span>🗓️</span>Kegiatan</button>
+<button id="nav-target" onclick="pindah('target')"><span>🎯</span>Target</button>
+<button id="nav-riwayat" onclick="pindah('riwayat')"><span>📜</span>Riwayat</button>
+<button id="nav-badan" onclick="pindah('badan')"><span>❤️</span>Badan</button>
+<button id="nav-atur" onclick="pindah('atur')"><span>⚙️</span>Atur</button>
+</div>
+
+<div id="overlayTunda" onclick="if(event.target===this)tutupSheet()">
+<div id="sheetTunda"><div class="handle"></div>
+<h3 style="margin:0" id="sheetJudul">Tunda Agenda</h3><p id="sheetSub"></p>
+<button class="sheetBtn" style="background:var(--bahaya);color:#fff" onclick="pilihTunda('tunda10')">⏳ Tunda 10 menit</button>
+<button class="sheetBtn" style="background:#818cf8;color:#fff" onclick="pilihTunda('pindah')">↗ Pindah Jam</button>
+<button class="sheetBtn" style="background:var(--bahaya);color:#fff" onclick="pilihTunda('batal')">✕ Batalkan</button>
+<button class="sheetBtn" style="background:#7f1d1d;color:#fff" onclick="pilihTunda('hapus')">🗑 Hapus</button>
+<button class="sheetBtn" style="background:var(--kartu2);color:var(--teks)" onclick="tutupSheet()">Tutup</button>
+</div></div>
+
+<div id="popup"><div class="popupBox">
+<div style="font-size:48px">⏰</div>
+<div style="font-size:12px;font-weight:800;color:#dc2626">WAKTUNYA TIBA</div>
+<div class="jamBesar" id="popupJam"></div>
+<h2 id="popupNama" style="margin:6px 0"></h2>
+<p id="popupKet" style="color:#475569"></p>
+<button class="popupBtn btnMulai" onclick="popupMulai()">▶ MULAI SEKARANG</button>
+<button class="popupBtn btnSelesai" onclick="popupSelesai()">✓ SELESAI LANGSUNG</button>
+<button class="popupBtn btnTunda" onclick="popupTunda()">⏳ TUNDA 10 MENIT</button>
+<button class="popupBtn btnLewati" onclick="tutupPopup()">Lewati</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var hariAktif=0,popupId=null,sheetId=null;
+var kalBulan=new Date();kalBulan.setDate(1);
+var tglDipilih=null,detailTerbuka=false;
+var tahunTarget=Math.max(new Date().getFullYear(),2027);
+var targetTerbuka=null;
+var tampilSemuaMakan=false,tampilSemuaOlahraga=false;
+var editProfil=false;
+function pad(n){return n<10?'0'+n:n;}
+function kunciDari(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function keyHari(o){var d=new Date();d.setDate(d.getDate()+o);return kunciDari(d);}
+function tanggalOffset(o){var d=new Date();d.setDate(d.getDate()+o);return d;}
+function keMenit(j){var a=j.split(':');return Number(a[0])*60+Number(a[1]);}
+function keJam(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60);}
+function jamSekarang(){var n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());}
+function baca(k,awal){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v===null?awal:v;}catch(e){return awal;}}
+function tulis(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function toast(p){var t=document.getElementById('toast');t.innerText=p;t.style.display='block';setTimeout(function(){t.style.display='none';},1900);}
+function cari(data,id){for(var i=0;i<data.length;i++)if(data[i].id==id)return data[i];return null;}
+function rupiah(n){return 'Rp'+Number(n||0).toLocaleString('id-ID');}
+function formatTanggal(k){return new Date(k+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
+function formatTanggalPanjang(k){return new Date(k+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function selisihHari(k){return Math.round((new Date(k+'T00:00:00')-new Date(keyHari(0)+'T00:00:00'))/86400000);}
+
+var daftarTema=[
+{id:'vintageHijau',nama:'🌿 Vintage Hijau',bg:'#eef0e2',teks:'#2e3a24'},
+{id:'laut',nama:'🌊 Biru Laut',bg:'#e8f4f8',teks:'#12384a'},
+{id:'mint',nama:'🍃 Mint Kabut',bg:'#e6f2ec',teks:'#234034'},
+{id:'pasir',nama:'🏖️ Pasir Pantai',bg:'#f4ecdd',teks:'#453723'},
+{id:'langit',nama:'☁️ Langit Pucat',bg:'#e9eef7',teks:'#263650'},
+{id:'rimbaMalam',nama:'🌲 Rimba Malam',bg:'#1c2118',teks:'#f0ead8'}];
+function temaValid(id){return daftarTema.some(function(t){return t.id===id;})?id:'vintageHijau';}
+function pasangTema(id){
+  id=temaValid(id);
+  document.body.setAttribute('data-tema',id);
+  try{localStorage.setItem('tema_pilihan',id);}catch(e){}
+  renderTema();
+}
+function renderTema(){
+  var aktif='vintageHijau';
+  try{aktif=temaValid(localStorage.getItem('tema_pilihan'));}catch(e){}
+  document.getElementById('temaGrid').innerHTML=daftarTema.map(function(t){
+    return '<button class="temaBtn'+(t.id===aktif?' pilih':'')+'" style="background:'+t.bg+';color:'+t.teks+'" onclick="pasangTema(\''+t.id+'\')">'+t.nama+'</button>';
+  }).join('');
+}
+
+var judulHalaman={kegiatan:'Kegiatan',target:'Target',riwayat:'Riwayat',badan:'Kesehatan',atur:'Pengaturan'};
+function pindah(hal){
+  ['kegiatan','target','riwayat','badan','atur'].forEach(function(h){
+    document.getElementById('hal-'+h).style.display=h===hal?'block':'none';
+    document.getElementById('nav-'+h).classList.toggle('active',h===hal);
+  });
+  document.getElementById('judulHalaman').innerText=judulHalaman[hal];
+  if(hal==='kegiatan')render();
+  if(hal==='target')renderTarget();
+  if(hal==='riwayat')renderKalender();
+  if(hal==='badan')renderSehat();
+  if(hal==='atur'){renderTema();updateStatusNotif();}
+  window.scrollTo(0,0);
+}
+function pilihHari(o){
+  hariAktif=o;
+  document.getElementById('seg-hari').classList.toggle('active',o===0);
+  document.getElementById('seg-besok').classList.toggle('active',o===1);
+  document.getElementById('seg-mendatang').classList.toggle('active',o===2);
+  document.getElementById('bagianHarian').style.display=o===2?'none':'block';
+  document.getElementById('bagianMendatang').style.display=o===2?'block':'none';
+  document.getElementById('statusHari').innerText=o===1?'Besok':'Hari Ini';
+  document.getElementById('planBox').style.display=o===0?'block':'none';
+  render();
+}
+
+function templateHari(tanggal){
+  var jumat=tanggal.getDay()===5;
+  return [
+    {jam:"04:15",durasi:20,nama:"Sholat Subuh",jenis:"wajib",ket:"Wajib"},
+    {jam:"11:45",durasi:20,nama:jumat?"Sholat Jumat":"Sholat Dzuhur",jenis:"wajib",ket:"Wajib"},
+    {jam:"15:10",durasi:20,nama:"Sholat Ashar",jenis:"wajib",ket:"Wajib"},
+    {jam:"17:55",durasi:20,nama:"Sholat Maghrib",jenis:"wajib",ket:"Wajib"},
+    {jam:"19:10",durasi:20,nama:"Sholat Isya",jenis:"wajib",ket:"Wajib"}];
+}
+function sesuaikanJumat(data,tanggal){
+  var jumat=tanggal.getDay()===5;
+  data.forEach(function(x){
+    if(jumat&&x.nama==="Sholat Dzuhur")x.nama="Sholat Jumat";
+    if(!jumat&&x.nama==="Sholat Jumat")x.nama="Sholat Dzuhur";
+  });
+  return data;
+}
+function getMendatang(){return baca('agenda_mendatang',[]);}
+function saveMendatang(a){tulis('agenda_mendatang',a);}
+function masukkanMendatang(offset){
+  var kunci=keyHari(offset);
+  var data=baca('jadwal_'+kunci,null);
+  if(!data){
+    if(offset!==0&&!getMendatang().some(function(j){return j.tanggal===kunci;}))return;
+    data=templateHari(tanggalOffset(offset)).map(function(x,i){
+      return{id:i+1,jam:x.jam,durasi:x.durasi,nama:x.nama,jenis:x.jenis,ket:x.ket,status:'belum',ketStatus:'',mulaiJam:''};
+    });
+  }
+  var berubah=false;
+  getMendatang().forEach(function(j){
+    if(j.tanggal!==kunci)return;
+    if(data.some(function(x){return x.mendatangId==j.id;}))return;
+    data.push({id:Date.now()+Math.random(),mendatangId:j.id,jam:j.jam,durasi:j.durasi,nama:j.nama,jenis:'mendatang',ket:j.tempat||'Janjian',status:'belum',ketStatus:'',mulaiJam:''});
+    berubah=true;
+  });
+  if(berubah||offset===0)tulis('jadwal_'+kunci,sesuaikanJumat(data,tanggalOffset(offset)));
+}
+function getData(o){
+  masukkanMendatang(o);
+  var data=baca('jadwal_'+keyHari(o),null);
+  if(!data){
+    data=templateHari(tanggalOffset(o)).map(function(x,i){
+      return{id:i+1,jam:x.jam,durasi:x.durasi,nama:x.nama,jenis:x.jenis,ket:x.ket,status:'belum',ketStatus:'',mulaiJam:''};
+    });
+    if(o===0)tulis('jadwal_'+keyHari(o),data);
+  }
+  return sesuaikanJumat(data,tanggalOffset(o));
+}
+function saveData(o,a){tulis('jadwal_'+keyHari(o),a);}
+function render(){
+  masukkanMendatang(0);masukkanMendatang(1);
+  if(hariAktif===2){renderMendatang();return;}
+  var data=getData(hariAktif),d=tanggalOffset(hariAktif);
+  document.getElementById('tgl').innerText=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  data.sort(function(a,b){return a.jam.localeCompare(b.jam);});
+  var html=data.length?'':'<div class="empty">Belum ada agenda.</div>';
+  data.forEach(function(x){
+    var cls=x.jenis==='fleksibel'?'fleksibel':x.jenis==='insidental'?'insidental':x.jenis==='mendatang'?'mendatang':'';
+    if(x.status==='selesai')cls+=' selesai';
+    if(x.status==='berjalan')cls+=' berjalan';
+    if(x.status==='batal')cls+=' batal';
+    var badge='';
+    if(x.status==='selesai')badge='<span class="badgeKet badgeSelesai">✓ SELESAI</span>';
+    else if(x.status==='berjalan')badge='<span class="badgeKet badgeBerjalan">▶ BERJALAN sejak '+x.mulaiJam+'</span>';
+    else if(x.status==='batal')badge='<span class="badgeKet badgeBatal">✕ DIBATALKAN</span>';
+    else if(x.ketStatus)badge='<span class="badgeKet badgeTunda">'+x.ketStatus+'</span>';
+    var utama=x.status==='berjalan'
+      ?'<button class="btn btn-done" onclick="setSelesai('+x.id+')">✓ Selesai</button>'
+      :'<button class="btn btn-mulai" onclick="setMulai('+x.id+')">▶ Mulai</button>';
+    html+='<div class="card '+cls+'"><div class="time" onclick="editWaktu('+x.id+')">'+x.jam+'<span>'+x.durasi+' menit</span></div>'
+      +'<div class="info"><b>'+x.nama+'</b><small>'+x.ket+'</small>'+badge+'</div>'
+      +'<div class="btnWrap">'+utama+'<button class="btn btn-tunda" onclick="bukaSheet('+x.id+')">Tunda</button></div></div>';
+  });
+  document.getElementById('list').innerHTML=html;
+  document.getElementById('skor').innerText=data.filter(function(x){return x.status==='selesai';}).length+'/'+data.length;
+  document.getElementById('sholat').innerText=data.filter(function(x){return x.nama.indexOf('Sholat')>=0&&x.status==='selesai';}).length+'/5';
+}
+function renderMendatang(){
+  document.getElementById('tgl').innerText='Janjian yang akan datang';
+  var list=getMendatang().filter(function(j){return selisihHari(j.tanggal)>=0;})
+    .sort(function(a,b){return (a.tanggal+a.jam).localeCompare(b.tanggal+b.jam);});
+  var html=list.length?'':'<div class="empty">Belum ada janjian.</div>';
+  list.forEach(function(j){
+    var sisa=selisihHari(j.tanggal);
+    var label=sisa===0?'Hari ini':sisa===1?'Besok':sisa+' hari lagi';
+    html+='<div class="card mendatang"><div class="time">'+j.jam+'<span>'+j.durasi+' menit</span></div>'
+      +'<div class="info"><b>'+j.nama+'</b><small>'+formatTanggalPanjang(j.tanggal)+(j.tempat?' • '+j.tempat:'')+'</small>'
+      +'<span class="badgeKet badgeHari">'+label+'</span></div>'
+      +'<div class="btnWrap"><button class="btn btn-abu" onclick="editMendatang('+j.id+')">Ubah</button>'
+      +'<button class="btn btn-tunda" onclick="hapusMendatang('+j.id+')">Hapus</button></div></div>';
+  });
+  document.getElementById('listMendatang').innerHTML=html;
+  var t=document.getElementById('mdTanggal');
+  if(!t.value)t.value=keyHari(7);
+}
+function tambahMendatang(){
+  var nama=document.getElementById('mdNama').value.trim();
+  var tanggal=document.getElementById('mdTanggal').value;
+  if(!nama||!tanggal)return alert('Isi judul dan tanggalnya.');
+  if(selisihHari(tanggal)<0)return alert('Tanggalnya sudah lewat.');
+  var list=getMendatang();
+  list.push({id:Date.now(),nama:nama,tanggal:tanggal,
+    jam:document.getElementById('mdJam').value||'10:00',
+    durasi:parseInt(document.getElementById('mdDurasi').value)||60,
+    tempat:document.getElementById('mdTempat').value.trim()});
+  saveMendatang(list);
+  document.getElementById('mdNama').value='';
+  document.getElementById('mdTempat').value='';
+  masukkanMendatang(0);masukkanMendatang(1);
+  renderMendatang();
+  toast('Janjian tersimpan, '+selisihHari(tanggal)+' hari lagi');
+}
+function editMendatang(id){
+  var list=getMendatang(),j=cari(list,id);if(!j)return;
+  var nama=prompt('Judul janjian:',j.nama);if(nama===null)return;
+  var tanggal=prompt('Tanggal (tahun-bulan-tanggal):',j.tanggal);if(tanggal===null)return;
+  var jam=prompt('Jam mulai:',j.jam);if(jam===null)return;
+  var tempat=prompt('Tempat:',j.tempat||'');if(tempat===null)return;
+  j.nama=nama.trim()||j.nama;j.tanggal=tanggal.trim()||j.tanggal;
+  j.jam=jam.trim()||j.jam;j.tempat=tempat.trim();
+  saveMendatang(list);renderMendatang();
+}
+function hapusMendatang(id){
+  if(!confirm('Hapus janjian ini?'))return;
+  saveMendatang(getMendatang().filter(function(j){return j.id!=id;}));
+  renderMendatang();
+}
+function editWaktu(id){
+  var data=getData(hariAktif),d=cari(data,id);if(!d)return;
+  var j=prompt('Jam mulai:',d.jam);if(j===null)return;
+  var du=prompt('Durasi (menit):',d.durasi);if(du===null)return;
+  if(j)d.jam=j;if(du&&!isNaN(du))d.durasi=parseInt(du);
+  d.ketStatus='Waktu diubah ke '+d.jam;
+  saveData(hariAktif,data);render();
+}
+function setMulai(id){var data=getData(hariAktif),d=cari(data,id);if(d){d.status='berjalan';d.mulaiJam=jamSekarang();d.ketStatus='';saveData(hariAktif,data);render();}}
+function setSelesai(id){var data=getData(hariAktif),d=cari(data,id);if(d){d.status='selesai';d.ketStatus='';saveData(hariAktif,data);render();toast('Selesai: '+d.nama);}}
+function bukaSheet(id){
+  sheetId=id;var d=cari(getData(hariAktif),id);if(!d)return;
+  document.getElementById('sheetJudul').innerText='Tunda: '+d.nama;
+  document.getElementById('sheetSub').innerText=d.jam+' • '+d.durasi+' menit';
+  document.getElementById('overlayTunda').classList.add('show');
+}
+function tutupSheet(){sheetId=null;document.getElementById('overlayTunda').classList.remove('show');}
+function pilihTunda(aksi){
+  var data=getData(hariAktif),d=cari(data,sheetId);if(!d)return;
+  if(aksi==='tunda10'){d.jam=keJam(keMenit(d.jam)+10);d.status='belum';d.ketStatus='Ditunda ke '+d.jam;}
+  if(aksi==='pindah'){var j=prompt('Pindah ke jam berapa?',d.jam);if(!j){tutupSheet();return;}d.jam=j;d.status='belum';d.ketStatus='Diundur ke '+j;}
+  if(aksi==='batal'){d.status='batal';d.ketStatus='';}
+  if(aksi==='hapus'){data=data.filter(function(x){return x.id!=sheetId;});}
+  saveData(hariAktif,data);tutupSheet();render();
+}
+function toggleForm(){
+  var f=document.getElementById('form');
+  var buka=f.style.display!=='block';
+  f.style.display=buka?'block':'none';
+  if(buka)f.scrollIntoView({behavior:'smooth'});
+}
+function tambah(){
+  var nama=document.getElementById('nama').value.trim();
+  if(!nama)return alert('Isi judul agenda dulu.');
+  var jenis=document.getElementById('jenis').value;
+  var data=getData(hariAktif);
+  data.push({id:Date.now(),jam:document.getElementById('jam').value||'10:00',
+    durasi:parseInt(document.getElementById('durasi').value)||30,nama:nama,jenis:jenis,
+    ket:document.getElementById('ket').value||jenis,status:'belum',ketStatus:'',mulaiJam:''});
+  saveData(hariAktif,data);
+  document.getElementById('nama').value='';document.getElementById('ket').value='';
+  toggleForm();render();toast('Agenda ditambahkan');
+}
+function siapkanBesok(){
+  var hariIni=getData(0);
+  if(!hariIni.length)return alert('Hari ini belum ada agenda.');
+  var besok=hariIni.filter(function(x){return !x.mendatangId;})
+    .map(function(x){var y={};for(var k in x)y[k]=x[k];y.id=Date.now()+Math.random();y.status='belum';y.ketStatus='';y.mulaiJam='';return y;});
+  saveData(1,sesuaikanJumat(besok,tanggalOffset(1)));
+  masukkanMendatang(1);
+  alert('Jadwal besok telah terisi.');
+  pilihHari(1);
+}
+function resetHari(){
+  if(!confirm('Atur ulang semua status hari ini?'))return;
+  var data=getData(0);
+  data.forEach(function(d){d.status='belum';d.ketStatus='';d.mulaiJam='';});
+  saveData(0,data);render();toast('Hari ini diatur ulang');
+}
+
+function kunciTarget(){return 'target_'+tahunTarget;}
+function getTarget(){
+  var list=baca(kunciTarget(),[]);
+  list.forEach(function(t){
+    if(!t.ukuran)t.ukuran=t.target?'angka':'checklist';
+    if(!t.checklist)t.checklist=[];
+    if(t.progress===undefined)t.progress=0;
+    if(t.selesaiLangsung===undefined)t.selesaiLangsung=false;
+  });
+  return list;
+}
+function saveTarget(a){tulis(kunciTarget(),a);}
+function geserTahun(n){tahunTarget+=n;targetTerbuka=null;renderTarget();}
+function persenTarget(t){
+  if(t.selesaiLangsung)return 100;
+  if(t.ukuran==='checklist'){
+    if(!t.checklist.length)return 0;
+    return Math.round(t.checklist.filter(function(c){return c.sudah;}).length/t.checklist.length*100);
+  }
+  if(!t.target)return 0;
+  return Math.min(100,Math.round(t.progress/t.target*100));
+}
+function keteranganTarget(t){
+  if(t.selesaiLangsung)return 'Tercapai';
+  if(t.ukuran==='uang')return rupiah(t.progress)+' dari '+rupiah(t.target)+(t.progress<t.target?' • sisa '+rupiah(t.target-t.progress):' • tercapai!');
+  if(t.ukuran==='angka')return t.progress+' '+t.satuan+' dari '+t.target+' '+t.satuan+(t.progress<t.target?' • sisa '+(t.target-t.progress)+' '+t.satuan:' • tercapai!');
+  if(!t.checklist.length)return 'Belum ada langkah';
+  return t.checklist.filter(function(c){return c.sudah;}).length+' dari '+t.checklist.length+' langkah selesai';
+}
+function renderTarget(){
+  var sekarang=new Date().getFullYear();
+  document.getElementById('judulTahun').innerText=tahunTarget;
+  document.getElementById('keteranganTahun').innerText=
+    tahunTarget<sekarang?'Sudah lewat':tahunTarget>Math.max(sekarang,2027)?'Tahun mendatang':'Sedang berjalan';
+  var sisaHari=Math.ceil((new Date(tahunTarget,11,31)-new Date())/86400000);
+  document.getElementById('sisaTahun').innerText=sisaHari>=0?sisaHari+' hari lagi':'Selesai';
+  var list=getTarget(),tercapai=0;
+  var html=list.length?'':'<div class="empty">Belum ada target.</div>';
+  list.forEach(function(t){
+    var p=persenTarget(t);
+    if(p>=100)tercapai++;
+    var terbuka=targetTerbuka==t.id;
+    html+='<div class="targetCard'+(p>=100?' tercapai':'')+'"><div class="kepalaTarget">'
+      +'<button class="cekLangsung'+(p>=100?' sudah':'')+'" onclick="centangLangsung('+t.id+')">'+(p>=100?'✓':'')+'</button>'
+      +'<div class="isiTarget" onclick="bukaTarget('+t.id+')">'
+      +'<div class="judulTarget">'+t.nama+'<span style="float:right;color:var(--redup)">'+(terbuka?'▾':'▸')+'</span></div>'
+      +'<div class="barLuar"><div class="barDalam" style="width:'+p+'%"></div></div>'
+      +'<small style="color:var(--redup)">'+keteranganTarget(t)+' • '+p+'%</small></div></div>';
+    if(terbuka){
+      html+='<div class="pilihanUkuran">'
+        +'<button class="'+(t.ukuran==='checklist'?'pilih':'')+'" onclick="setUkuran('+t.id+',\'checklist\')">☑️ Checklist</button>'
+        +'<button class="'+(t.ukuran==='angka'?'pilih':'')+'" onclick="setUkuran('+t.id+',\'angka\')">🔢 Angka</button>'
+        +'<button class="'+(t.ukuran==='uang'?'pilih':'')+'" onclick="setUkuran('+t.id+',\'uang\')">💰 Uang</button></div>';
+      if(t.ukuran==='angka'){
+        html+='<div class="tombolBaris"><button onclick="geserTarget('+t.id+',-1)">-1 '+t.satuan+'</button>'
+          +'<button class="utama" onclick="geserTarget('+t.id+',1)">+1 '+t.satuan+'</button>'
+          +'<button onclick="isiProgress('+t.id+')">Isi angka</button></div>';
+      }
+      if(t.ukuran==='uang'){
+        html+='<div class="tombolBaris"><button onclick="geserTarget('+t.id+',50000)">+Rp50.000</button>'
+          +'<button onclick="geserTarget('+t.id+',100000)">+Rp100.000</button>'
+          +'<button class="utama" onclick="isiNominal('+t.id+')">+ Nominal lain</button></div>';
+      }
+      html+='<div class="cekList"><b style="font-size:14px">Langkah-langkahnya</b>';
+      t.checklist.forEach(function(c,i){
+        html+='<div class="cekItem'+(c.sudah?' sudah':'')+'">'
+          +'<button class="kotakCek" onclick="centangLangkah('+t.id+','+i+')">'+(c.sudah?'✓':'')+'</button>'
+          +'<span class="teksCek">'+c.teks+'</span>'
+          +'<button class="hapusCek" onclick="hapusLangkah('+t.id+','+i+')">✕</button></div>';
+      });
+      html+='<div class="tambahCek"><input id="cekBaru-'+t.id+'" placeholder="Tambah langkah..." onkeydown="if(event.key===\'Enter\')tambahLangkah('+t.id+')">'
+        +'<button onclick="tambahLangkah('+t.id+')">+</button></div>';
+      html+='<div class="tombolBaris"><button onclick="editTarget('+t.id+')">Ganti nama</button>'
+        +'<button style="color:var(--bahaya)" onclick="hapusTarget('+t.id+')">Hapus</button></div></div>';
+    }
+    html+='</div>';
+  });
+  document.getElementById('listTarget').innerHTML=html;
+  document.getElementById('skorTarget').innerText=tercapai+'/'+list.length;
+}
+function centangLangsung(id){
+  var list=getTarget(),t=cari(list,id);if(!t)return;
+  t.selesaiLangsung=!t.selesaiLangsung;
+  saveTarget(list);renderTarget();
+  if(t.selesaiLangsung)toast('🏆 Tercapai: '+t.nama);
+}
+function bukaTarget(id){targetTerbuka=targetTerbuka==id?null:id;renderTarget();}
+function tambahTarget(){
+  var input=document.getElementById('tNama'),nama=input.value.trim();
+  if(!nama)return;
+  var list=getTarget();
+  list.push({id:Date.now(),nama:nama,ukuran:'checklist',target:0,satuan:'',progress:0,checklist:[],selesaiLangsung:false});
+  saveTarget(list);input.value='';renderTarget();toast('Tersimpan');
+}
+function setUkuran(id,ukuran){
+  var list=getTarget(),t=cari(list,id);if(!t)return;
+  if(ukuran==='angka'&&t.ukuran!=='angka'){
+    var target=prompt('Targetnya berapa?');if(target===null)return;
+    var satuan=prompt('Satuannya apa?');if(satuan===null)return;
+    t.target=parseFloat(target)||0;t.satuan=satuan.trim();t.progress=0;
+  }
+  if(ukuran==='uang'&&t.ukuran!=='uang'){
+    var dana=prompt('Target dananya berapa rupiah?');if(dana===null)return;
+    t.target=parseFloat(String(dana).replace(/[^0-9]/g,''))||0;t.satuan='rupiah';t.progress=0;
+  }
+  t.ukuran=ukuran;saveTarget(list);renderTarget();
+}
+function tambahLangkah(id){
+  var input=document.getElementById('cekBaru-'+id),teks=input.value.trim();
+  if(!teks)return;
+  var list=getTarget(),t=cari(list,id);if(!t)return;
+  t.checklist.push({teks:teks,sudah:false});
+  saveTarget(list);renderTarget();
+  var baru=document.getElementById('cekBaru-'+id);
+  if(baru)baru.focus();
+}
+function centangLangkah(id,i){
+  var list=getTarget(),t=cari(list,id);if(!t||!t.checklist[i])return;
+  t.checklist[i].sudah=!t.checklist[i].sudah;
+  saveTarget(list);renderTarget();
+}
+function hapusLangkah(id,i){
+  var list=getTarget(),t=cari(list,id);if(!t)return;
+  t.checklist.splice(i,1);saveTarget(list);renderTarget();
+}
+function geserTarget(id,delta){
+  var list=getTarget(),t=cari(list,id);if(!t)return;
+  t.progress+=delta;
+  if(t.progress<0)t.progress=0;
+  if(t.target&&t.progress>t.target)t.progress=t.target;
+  saveTarget(list);renderTarget();
+}
+function isiProgress(id){
+  var list=getTarget(),t=cari(list,id);if(!t)return;
+  var v=prompt('Sekarang sudah berapa '+t.satuan+'?',t.progress);
+  if(v===null)return;
+  t.progress=Math.max(0,parseFloat(v)||0);
+  saveTarget(list);renderTarget();
+}
+function isiNominal(id){
+  var list=getTarget(),t=cari(list,id);if(!t)return;
+  var v=prompt('Tambah berapa rupiah?');if(v===null)return;
+  var tambah=parseFloat(String(v).replace(/[^0-9]/g,''))||0;
+  if(!tambah)return;
+  t.progress+=tambah;saveTarget(list);renderTarget();
+  toast('Bertambah '+rupiah(tambah));
+}
+function editTarget(id){
+  var list=getTarget(),t=cari(list,id);if(!t)return;
+  var nama=prompt('Nama target:',t.nama);if(nama===null)return;
+  t.nama=nama.trim()||t.nama;saveTarget(list);renderTarget();
+}
+function hapusTarget(id){
+  if(!confirm('Hapus target ini?'))return;
+  saveTarget(getTarget().filter(function(t){return t.id!=id;}));
+  targetTerbuka=null;renderTarget();
+}
+
+function geserBulan(n){kalBulan.setMonth(kalBulan.getMonth()+n);renderKalender();}
+function renderKalender(){
+  document.getElementById('judulBulan').innerText=kalBulan.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  var tahun=kalBulan.getFullYear(),bulan=kalBulan.getMonth();
+  var hariPertama=new Date(tahun,bulan,1).getDay();
+  var jmlHari=new Date(tahun,bulan+1,0).getDate();
+  var html=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(function(h){return '<div class="kalHari">'+h+'</div>';}).join('');
+  for(var i=0;i<hariPertama;i++)html+='<button class="kalTgl kosong"></button>';
+  for(var tgl=1;tgl<=jmlHari;tgl++){
+    var kunci=kunciDari(new Date(tahun,bulan,tgl));
+    var ada=baca('jadwal_'+kunci,null)||baca('sehat_'+kunci,null);
+    var adaJanjian=getMendatang().some(function(j){return j.tanggal===kunci;});
+    var cls='kalTgl'+(kunci===keyHari(0)?' hariIni':'')+(kunci===tglDipilih?' dipilih':'');
+    html+='<button class="'+cls+'" onclick="klikTanggal(\''+kunci+'\')">'+tgl
+      +(ada?'<span class="titik"></span>':'')
+      +(adaJanjian?'<span class="titikUngu"></span>':'')+'</button>';
+  }
+  document.getElementById('kalGrid').innerHTML=html;
+  if(tglDipilih)tampilLogTanggal(tglDipilih);
+}
+function klikTanggal(kunci){tglDipilih=kunci;detailTerbuka=false;renderKalender();}
+function labelStatus(x){
+  if(x.status==='selesai')return '✓ Selesai';
+  if(x.status==='berjalan')return '▶ Berjalan sejak '+x.mulaiJam;
+  if(x.status==='batal')return '✕ Batal';
+  return x.ketStatus||'Belum dilakukan';
+}
+function tampilLogTanggal(kunci){
+  var data=baca('jadwal_'+kunci,null),sehat=baca('sehat_'+kunci,null);
+  var janjian=getMendatang().filter(function(j){return j.tanggal===kunci;});
+  var html='<h3 class="judulSeksi">'+formatTanggalPanjang(kunci)+'</h3>';
+  if(!data&&!sehat&&!janjian.length){
+    html+='<div class="empty">Tidak ada catatan.</div>';
+  }else{
+    html+='<div class="kotak" style="display:block">';
+    if(data){
+      var selesai=data.filter(function(x){return x.status==='selesai';}).length;
+      var sholat=data.filter(function(x){return x.nama.indexOf('Sholat')>=0&&x.status==='selesai';}).length;
+      html+='<b>Kegiatan '+selesai+'/'+data.length+' selesai</b> <span class="chip">Sholat '+sholat+'/5</span>';
+    }
+    janjian.forEach(function(j){
+      html+='<div style="margin-top:8px"><span class="chip">📌 '+j.jam+' • '+j.nama+(j.tempat?' • '+j.tempat:'')+'</span></div>';
+    });
+    if(sehat){
+      var masuk=(sehat.makan||[]).reduce(function(s,m){return s+m.kalori;},0);
+      var keluar=(sehat.olahraga||[]).reduce(function(s,o){return s+(o.kalori||0);},0);
+      var jarak=(sehat.olahraga||[]).reduce(function(s,o){return s+(o.jarak||0);},0);
+      html+='<div style="margin-top:8px">'
+        +(sehat.bb?'<span class="chip">⚖️ '+sehat.bb+' kg</span>':'')
+        +(sehat.lingkar?'<span class="chip">📏 '+sehat.lingkar+' cm</span>':'')
+        +'<span class="chip">🍽️ '+masuk+' kkal</span>'
+        +'<span class="chip">🏃 -'+keluar+' kkal</span>'
+        +(jarak?'<span class="chip">📍 '+jarak.toFixed(2)+' km</span>':'')+'</div>';
+    }
+    html+='<div class="tombolBaris"><button onclick="detailTerbuka=!detailTerbuka;tampilLogTanggal(\''+kunci+'\')">'
+      +(detailTerbuka?'Tutup detail':'Lihat detail')+'</button></div>';
+    if(detailTerbuka&&data){
+      data.slice().sort(function(a,b){return a.jam.localeCompare(b.jam);}).forEach(function(x){
+        html+='<div class="logItem"><div class="logJam">'+x.jam+'</div><div><b>'+x.nama+'</b><br>'
+          +'<span style="color:var(--redup)">'+labelStatus(x)+' • '+x.durasi+' menit</span></div></div>';
+      });
+    }
+    if(detailTerbuka&&sehat){
+      (sehat.olahraga||[]).forEach(function(o){
+        html+='<div class="logItem"><div>🏃</div><div><b>'+o.nama+'</b><br><span style="color:var(--redup)">'+keteranganOlahraga(o)+'</span></div></div>';
+      });
+      (sehat.makan||[]).forEach(function(m){
+        html+='<div class="logItem"><div>🍽️</div><div><b>'+m.nama+'</b> <span style="color:var(--redup)">'+m.kalori+' kkal</span></div></div>';
+      });
+    }
+    html+='</div>';
+  }
+  document.getElementById('detailTanggal').innerHTML=html;
+}
+
+function keteranganOlahraga(o){
+  var bagian=[];
+  if(o.jarak)bagian.push(o.jarak+' km');
+  if(o.durasi)bagian.push(o.durasi+' menit');
+  else if(o.menit)bagian.push(o.menit+' menit');
+  if(o.pace)bagian.push('pace '+o.pace+' menit/km');
+  if(o.kalori)bagian.push(o.kalori+' kkal');
+  if(o.catatan)bagian.push(o.catatan);
+  return bagian.join(' • ');
+}
+function gantiJenisOlahraga(){
+  var jenis=document.getElementById('oJenis').value;
+  var pakaiJarak=['Lari','Jalan kaki','Bersepeda','Renang'].indexOf(jenis)>=0;
+  document.getElementById('barisJarak').style.display=pakaiJarak?'flex':'none';
+}
+function getProfil(){return baca('profil_sehat',{});}
+function umurDariLahir(tanggalLahir){
+  if(!tanggalLahir)return 0;
+  var lahir=new Date(tanggalLahir+'T00:00:00'),sekarang=new Date();
+  var umur=sekarang.getFullYear()-lahir.getFullYear();
+  if(sekarang.getMonth()<lahir.getMonth()||(sekarang.getMonth()===lahir.getMonth()&&sekarang.getDate()<lahir.getDate()))umur--;
+  return umur;
+}
+function getSehat(kunci){
+  var s=baca('sehat_'+kunci,{makan:[],olahraga:[]});
+  if(!s.makan)s.makan=[];
+  if(!s.olahraga)s.olahraga=[];
+  return s;
+}
+function getSehatHariIni(){return getSehat(keyHari(0));}
+function saveSehatHariIni(s){tulis('sehat_'+keyHari(0),s);}
+function getRiwayatUkuran(){return baca('riwayat_ukuran',[]);}
+function hitungKebutuhan(p,bb){
+  var umur=umurDariLahir(p.lahir)||p.umur||0;
+  if(!p.tb||!bb||!umur)return 0;
+  var bmr=p.jk==='P'?10*bb+6.25*p.tb-5*umur-161:10*bb+6.25*p.tb-5*umur+5;
+  return Math.round(bmr*(p.aktivitas||1.375));
+}
+function daftarRingkas(items,tampilSemua,buatBaris,namaToggle){
+  var tampil=tampilSemua?items:items.slice(-5);
+  var html=tampil.map(buatBaris).join('');
+  if(items.length>5)
+    html+='<div class="tombolBaris"><button onclick="'+namaToggle+'=!'+namaToggle+';renderSehat()">'
+      +(tampilSemua?'Lebih sedikit':'Lihat semua ('+items.length+')')+'</button></div>';
+  return html;
+}
+function renderSehat(){
+  var p=getProfil(),s=getSehatHariIni();
+  var riwayat=getRiwayatUkuran();
+  var terakhir=riwayat.length?riwayat[riwayat.length-1]:null;
+  var bbTerakhir=s.bb||(terakhir?terakhir.bb:null)||p.bb||null;
+  var lingkarTerakhir=s.lingkar||(terakhir?terakhir.lingkar:null)||null;
+  document.getElementById('statBB').innerText=bbTerakhir?bbTerakhir+' kg':'-';
+  document.getElementById('statLingkar').innerText=lingkarTerakhir?lingkarTerakhir+' cm':'-';
+  document.getElementById('bbHari').value=s.bb||'';
+  document.getElementById('lingkarHari').value=s.lingkar||'';
+  if(p.tb&&bbTerakhir){
+    var bmi=bbTerakhir/Math.pow(p.tb/100,2);
+    document.getElementById('statBMI').innerText=bmi.toFixed(1);
+    document.getElementById('statKategoriBMI').innerText=bmi<18.5?'(kurang)':bmi<25?'(ideal)':bmi<30?'(berlebih)':'(obesitas)';
+  }else{
+    document.getElementById('statBMI').innerText='-';
+    document.getElementById('statKategoriBMI').innerText='';
+  }
+  var kebutuhan=hitungKebutuhan(p,bbTerakhir);
+  document.getElementById('statKebutuhan').innerText=kebutuhan?kebutuhan+' kkal':'-';
+  var masuk=s.makan.reduce(function(a,m){return a+m.kalori;},0);
+  var keluar=s.olahraga.reduce(function(a,o){return a+(o.kalori||0);},0);
+  document.getElementById('statMasuk').innerText=masuk+' kkal';
+  document.getElementById('statKeluar').innerText=keluar+' kkal';
+  document.getElementById('statSisa').innerText=kebutuhan?(kebutuhan-masuk+keluar)+' kkal':'-';
+  document.getElementById('catatanHariIni').innerHTML=(s.bb||s.lingkar)
+    ?'<div class="logItem"><div>⚖️</div><div style="flex:1"><b>Hari ini</b></div><b>'
+      +(s.bb?s.bb+' kg':'')+(s.bb&&s.lingkar?' • ':'')+(s.lingkar?s.lingkar+' cm':'')+'</b></div>':'';
+  document.getElementById('listOlahraga').innerHTML=daftarRingkas(s.olahraga,tampilSemuaOlahraga,function(o){
+    var i=s.olahraga.indexOf(o);
+    return '<div class="logItem"><div>🏃</div><div style="flex:1"><b>'+o.nama+'</b> '
+      +'<span style="color:var(--redup)">'+o.jam+'</span><br><span style="color:var(--redup)">'+keteranganOlahraga(o)+'</span></div>'
+      +'<button class="btn btn-abu" style="min-width:0" onclick="hapusOlahraga('+i+')">✕</button></div>';
+  },'tampilSemuaOlahraga');
+  document.getElementById('listMakan').innerHTML=daftarRingkas(s.makan,tampilSemuaMakan,function(m){
+    var i=s.makan.indexOf(m);
+    return '<div class="logItem"><div>🍽️</div><div style="flex:1"><b>'+m.nama+'</b> '
+      +'<span style="color:var(--redup)">'+m.jam+'</span></div><b>'+m.kalori+' kkal</b>'
+      +'<button class="btn btn-abu" style="min-width:0" onclick="hapusMakan('+i+')">✕</button></div>';
+  },'tampilSemuaMakan');
+  var profilLengkap=p.tb&&p.lahir;
+  document.getElementById('formProfil').style.display=(!profilLengkap||editProfil)?'block':'none';
+  if(p.tb)document.getElementById('pTB').value=p.tb;
+  if(p.lahir)document.getElementById('pLahir').value=p.lahir;
+  if(p.jk)document.getElementById('pJK').value=p.jk;
+  if(p.aktivitas)document.getElementById('pAktivitas').value=p.aktivitas;
+  document.getElementById('ringkasanProfil').innerHTML=profilLengkap
+    ?'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
+      +'<div><b>'+p.tb+' cm</b> • <b>'+umurDariLahir(p.lahir)+' tahun</b> • '+(p.jk==='P'?'Perempuan':'Laki-laki')
+      +'<br><small style="color:var(--redup)">Lahir '+formatTanggal(p.lahir)+'</small></div>'
+      +'<button class="btn btn-abu" onclick="editProfil=!editProfil;renderSehat()">'+(editProfil?'Tutup':'Ubah')+'</button></div>':'';
+  gantiJenisOlahraga();
+}
+function simpanUkuranHariIni(){
+  var bb=parseFloat(document.getElementById('bbHari').value)||null;
+  var lingkar=parseFloat(document.getElementById('lingkarHari').value)||null;
+  if(!bb&&!lingkar)return alert('Isi salah satu.');
+  var s=getSehatHariIni();
+  if(bb)s.bb=bb;
+  if(lingkar)s.lingkar=lingkar;
+  saveSehatHariIni(s);
+  var riwayat=getRiwayatUkuran(),hariIni=keyHari(0),ada=null;
+  riwayat.forEach(function(r){if(r.tanggal===hariIni)ada=r;});
+  if(ada){if(bb)ada.bb=bb;if(lingkar)ada.lingkar=lingkar;}
+  else riwayat.push({tanggal:hariIni,bb:bb,lingkar:lingkar});
+  riwayat.sort(function(a,b){return a.tanggal.localeCompare(b.tanggal);});
+  tulis('riwayat_ukuran',riwayat);
+  renderSehat();toast('Tercatat hari ini');
+}
+function simpanProfil(){
+  var p=getProfil();
+  p.tb=parseFloat(document.getElementById('pTB').value)||0;
+  p.lahir=document.getElementById('pLahir').value;
+  p.jk=document.getElementById('pJK').value;
+  p.aktivitas=parseFloat(document.getElementById('pAktivitas').value)||1.375;
+  if(!p.tb||!p.lahir)return alert('Isi tinggi badan dan tanggal lahir.');
+  tulis('profil_sehat',p);editProfil=false;renderSehat();toast('Tersimpan');
+}
+function tambahOlahraga(){
+  var nama=document.getElementById('oJenis').value;
+  var jarak=parseFloat(document.getElementById('oJarak').value)||0;
+  var pace=document.getElementById('oPace').value.trim();
+  var durasi=parseFloat(document.getElementById('oMenit').value)||0;
+  var kalori=parseInt(document.getElementById('oKalori').value)||0;
+  var catatan=document.getElementById('oCatatan').value.trim();
+  if(!jarak&&!pace&&!durasi&&!kalori&&!catatan)return alert('Isi salah satu.');
+  var s=getSehatHariIni();
+  s.olahraga.push({nama:nama,jarak:jarak,pace:pace,durasi:durasi,kalori:kalori,catatan:catatan,jam:jamSekarang()});
+  saveSehatHariIni(s);
+  ['oJarak','oPace','oMenit','oKalori','oCatatan'].forEach(function(id){document.getElementById(id).value='';});
+  renderSehat();toast(nama+' tercatat');
+}
+function hapusOlahraga(i){var s=getSehatHariIni();s.olahraga.splice(i,1);saveSehatHariIni(s);renderSehat();}
+function tambahMakan(){
+  var nama=document.getElementById('mNama').value.trim();
+  var kalori=parseInt(document.getElementById('mKalori').value);
+  if(!nama&&!kalori)return;
+  var s=getSehatHariIni();
+  s.makan.push({nama:nama||'Makan',kalori:kalori||0,jam:jamSekarang()});
+  saveSehatHariIni(s);
+  document.getElementById('mNama').value='';document.getElementById('mKalori').value='';
+  renderSehat();toast('Tercatat');
+}
+function hapusMakan(i){var s=getSehatHariIni();s.makan.splice(i,1);saveSehatHariIni(s);renderSehat();}
+
+function updateStatusNotif(){
+  var el=document.getElementById('statusNotif');
+  try{
+    if(!('Notification' in window)){el.innerText='Tidak didukung';return;}
+    el.innerText=Notification.permission==='granted'?'Aktif ✓':Notification.permission==='denied'?'Ditolak':'Belum aktif';
+  }catch(e){el.innerText='Buka dari link GitHub Pages';}
+}
+async function aktifkanNotifikasi(){
+  try{
+    if(!('Notification' in window))return alert('Tidak didukung.');
+    if(Notification.permission==='denied'){
+      alert('Notifikasi pernah ditolak.\n\n1. Ketuk ikon gembok di kiri alamat web\n2. Setelan Situs\n3. Notifikasi, pilih Izinkan\n4. Refresh');
+      return;
+    }
+    var p=await Notification.requestPermission();
+    updateStatusNotif();
+    if(p==='granted'){
+      try{new Notification('Notifikasi Aktif ✓',{body:'Pengingat Tumbuh aktif.'});}catch(e){}
+      toast('Notifikasi aktif');
+    }
+  }catch(e){alert('Notifikasi hanya jalan dari link HTTPS.');}
+}
+function tesBunyi(){bunyi();tampilkanPopup({id:0,jam:jamSekarang(),nama:'Tes Pengingat',ket:'Popup',durasi:0});}
+function eksporData(){
+  var hasil={};
+  for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    hasil[k]=localStorage.getItem(k);
+  }
+  if(navigator.clipboard)navigator.clipboard.writeText(JSON.stringify(hasil));
+  toast('Cadangan tersalin');
+}
+function imporData(){
+  var teks=prompt('Tempel cadangan data:');
+  if(!teks)return;
+  try{
+    var data=JSON.parse(teks);
+    for(var k in data)localStorage.setItem(k,data[k]);
+    alert('Data dipulihkan.');
+    location.reload();
+  }catch(e){alert('Data tidak valid.');}
+}
+
+function bunyi(){
+  try{
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=880;g.gain.value=0.3;
+    o.connect(g);g.connect(ctx.destination);o.start();
+    setTimeout(function(){try{o.stop();}catch(e){}},800);
+    if(navigator.vibrate)navigator.vibrate([300,100,300,100,300]);
+  }catch(e){}
+}
+function tampilkanPopup(x){
+  popupId=x.id;
+  document.getElementById('popupJam').innerText=x.jam;
+  document.getElementById('popupNama').innerText=x.nama;
+  document.getElementById('popupKet').innerText=x.ket+(x.durasi?' • '+x.durasi+' menit':'');
+  document.getElementById('popup').classList.add('show');
+}
+function tutupPopup(){document.getElementById('popup').classList.remove('show');}
+function popupMulai(){if(popupId)setMulai(popupId);tutupPopup();}
+function popupSelesai(){if(popupId)setSelesai(popupId);tutupPopup();}
+function popupTunda(){
+  if(popupId){
+    var data=getData(0),d=cari(data,popupId);
+    if(d){d.jam=keJam(keMenit(d.jam)+10);d.ketStatus='Ditunda ke '+d.jam;saveData(0,data);render();}
+  }
+  tutupPopup();
+}
+var sudahDiingatkan={};
+function cekWaktu(){
+  var data=getData(0),sekarang=jamSekarang();
+  data.forEach(function(x){
+    var kunci=keyHari(0)+x.id+x.jam;
+    if(x.jam===sekarang&&x.status!=='selesai'&&x.status!=='berjalan'&&!sudahDiingatkan[kunci]){
+      sudahDiingatkan[kunci]=true;
+      bunyi();tampilkanPopup(x);
+      try{
+        if(Notification.permission==='granted')
+          new Notification('WAKTUNYA TIBA - '+x.jam+' - '+x.nama,{body:x.ket});
+      }catch(e){}
+    }
+  });
+}
+setInterval(cekWaktu,5000);
+try{pasangTema(localStorage.getItem('tema_pilihan'));}catch(e){pasangTema('vintageHijau');}
+render();
+cekWaktu();
+</script>
+</body>
+</html>
