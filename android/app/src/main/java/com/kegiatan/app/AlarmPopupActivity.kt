@@ -1,4 +1,3 @@
-
 package com.kegiatan.app
 
 import android.app.Activity
@@ -25,7 +24,8 @@ class AlarmPopupActivity : Activity() {
         )
 
         val id = intent.getIntExtra("id", 1)
-        val judul = intent.getStringExtra("judul") ?: "Catatan Kegiatan"
+        val judul = intent.getStringExtra("judul")
+            ?: "Catatan Kegiatan"
         val isi = intent.getStringExtra("isi") ?: ""
 
         val dialog = AlertDialog.Builder(this)
@@ -37,11 +37,8 @@ class AlarmPopupActivity : Activity() {
             }
             .create()
 
-        dialog.setOnDismissListener {
-            tutupPopup(id)
-        }
-
         dialog.show()
+
         dialog.window?.addFlags(
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         )
@@ -49,7 +46,7 @@ class AlarmPopupActivity : Activity() {
 
     private fun tutupPopup(id: Int) {
         val nm = getSystemService(NOTIFICATION_SERVICE)
-                as NotificationManager
+            as NotificationManager
 
         nm.cancel(id)
         finish()
