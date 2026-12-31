@@ -1,3 +1,4 @@
+
 package com.kegiatan.app
 
 import android.app.AlarmManager
@@ -20,12 +21,14 @@ object Alarm {
             putExtra("judul", judul)
             putExtra("isi", isi)
         }
+
         val pending = PendingIntent.getBroadcast(
             ctx, id, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
         try {
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, waktu, pending)
@@ -39,10 +42,12 @@ object Alarm {
 
     fun batalkan(ctx: Context, id: Int) {
         val intent = Intent(ctx, AlarmReceiver::class.java)
+
         val pending = PendingIntent.getBroadcast(
             ctx, id, intent,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         ) ?: return
+
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(pending)
         pending.cancel()
@@ -52,6 +57,7 @@ object Alarm {
 class AlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(ctx: Context, intent: Intent) {
+
         val id = intent.getIntExtra("id", 1)
         val judul = intent.getStringExtra("judul") ?: "Catatan Kegiatan"
         val isi = intent.getStringExtra("isi") ?: ""
@@ -68,16 +74,26 @@ class AlarmReceiver : BroadcastReceiver() {
                 description = "Pengingat agenda dan sholat"
                 enableVibration(true)
             }
+
             nm.createNotificationChannel(channel)
         }
 
-        val bukaApp = PendingIntent.getActivity(
-            ctx, id,
-            Intent(ctx, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        // Intent untuk membuka popup di tengah layar
+        val popupIntent = Intent(ctx, AlarmPopupActivity::class.java).apply {
+            putExtra("id", id)
+            putExtra("judul", judul)
+            putExtra("isi", isi)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+
+        val popupPending = PendingIntent.getActivity(
+            ctx,
+            id,
+            popupIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE
         )
 
         val notif = if (Build.VERSION.SDK_INT >= 26) {
@@ -86,17 +102,25 @@ class AlarmReceiver : BroadcastReceiver() {
             @Suppress("DEPRECATION")
             Notification.Builder(ctx)
         }.apply {
+
             setSmallIcon(R.mipmap.ic_launcher)
             setContentTitle(judul)
             setContentText(isi)
             setStyle(Notification.BigTextStyle().bigText(isi))
-            setContentIntent(bukaApp)
-            setAutoCancel(true)
+
+            setContentIntent(popupPending)
+
+            // INI PERINTAH UTAMA POPUP LAYAR
+            setFullScreenIntent(popupPending, true)
+
+            setAutoCancel(false)
+            setOngoing(true)
             setCategory(Notification.CATEGORY_ALARM)
             setVisibility(Notification.VISIBILITY_PUBLIC)
+
             if (Build.VERSION.SDK_INT < 26) {
                 @Suppress("DEPRECATION")
-                setPriority(Notification.PRIORITY_HIGH)
+                setPriority(Notification.PRIORITY_MAX)
                 setDefaults(Notification.DEFAULT_ALL)
             }
         }.build()
