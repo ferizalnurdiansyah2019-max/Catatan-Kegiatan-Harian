@@ -8,28 +8,29 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import org.json.JSONObject
 
 class PopupOverlayService : Service() {
 
     private var windowManager: WindowManager? = null
-    private var popupView: LinearLayout? = null
+    private var webView: WebView? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
     private val notificationId = 9876
     private val channelId = "popup_service"
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onStartCommand(
         intent: Intent?,
@@ -40,19 +41,18 @@ class PopupOverlayService : Service() {
         buatChannel()
         startForeground(notificationId, buatNotifikasi())
 
-        val id = intent?.getIntExtra("id", 1) ?: 1
-        val judul = intent?.getStringExtra("judul")
-            ?: "Catatan Kegiatan"
-        val isi = intent?.getStringExtra("isi") ?: ""
-
         if (!Settings.canDrawOverlays(this)) {
             stopForeground(true)
             stopSelf()
             return START_NOT_STICKY
         }
 
+        val id = intent?.getIntExtra("id", 1) ?: 1
+        val judul = intent?.getStringExtra("judul") ?: "Catatan Kegiatan"
+        val isi = intent?.getStringExtra("isi") ?: ""
+
         nyalakanLayar()
-        tampilkanPopup(id, judul, isi)
+        tampilkanHtml(id, judul, isi)
 
         return START_NOT_STICKY
     }
@@ -74,7 +74,6 @@ class PopupOverlayService : Service() {
     }
 
     private fun buatNotifikasi(): Notification {
-
         val bukaApp = PendingIntent.getActivity(
             this,
             9876,
@@ -112,96 +111,72 @@ class PopupOverlayService : Service() {
             )
 
             wakeLock?.acquire(30000L)
-
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    private fun dp(nilai: Int): Int {
-        return TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            nilai.toFloat(),
-            resources.displayMetrics
-        ).toInt()
-    }
-
-    private fun tampilkanPopup(
+    private fun tampilkanHtml(
         id: Int,
         judul: String,
         isi: String
     ) {
-
-        hapusPopup()
+        hapusWebView()
 
         windowManager = getSystemService(
             WINDOW_SERVICE
         ) as WindowManager
 
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(24), dp(24), dp(20))
+        val web = WebView(this)
+        webView = web
 
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = dp(20).toFloat()
-            }
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.databaseEnabled = true
+        web.settings.textZoom = 100
 
-            elevation = dp(12).toFloat()
-        }
+        web.addJavascriptInterface(
+            object {
+                @JavascriptInterface
+                fun tutupPopupOverlay() {
+                    mainHandler.post {
+                        stopForeground(true)
+                        stopSelf()
+                    }
+                }
+            },
+            "AndroidOverlay"
+        )
 
-        val titleView = TextView(this).apply {
-            text = judul
-            setTextColor(Color.rgb(30, 40, 60))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f)
-            setTypeface(null, android.graphics.Typeface.BOLD)
-        }
-
-        val messageView = TextView(this).apply {
-            text = isi
-            setTextColor(Color.rgb(65, 65, 65))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-            setPadding(0, dp(16), 0, dp(22))
-        }
-
-        val button = Button(this).apply {
-            text = "OK, MENGERTI"
-            setTextColor(Color.WHITE)
-            setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(
-                    Color.rgb(30, 100, 190)
-                )
-            )
-
-            setOnClickListener {
-                tutupPopup()
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(
+                view: WebView,
+                url: String
+            ) {
+                val script = buatSkripPopup(id, judul, isi)
+                view.evaluateJavascript(script, null)
             }
         }
-
-        layout.addView(titleView)
-        layout.addView(messageView)
-        layout.addView(button)
 
         val params = WindowManager.LayoutParams(
-            dp(320),
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
             if (Build.VERSION.SDK_INT >= 26) {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             } else {
                 @Suppress("DEPRECATION")
                 WindowManager.LayoutParams.TYPE_PHONE
             },
-            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
-                WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.CENTER
-            dimAmount = 0.55f
-        }
+        )
+
+        params.gravity = Gravity.TOP or Gravity.START
 
         try {
-            windowManager?.addView(layout, params)
-            popupView = layout
+            windowManager?.addView(web, params)
+            web.loadUrl("file:///android_asset/index.html")
         } catch (e: Exception) {
             e.printStackTrace()
             stopForeground(true)
@@ -209,25 +184,123 @@ class PopupOverlayService : Service() {
         }
     }
 
-    private fun hapusPopup() {
+    private fun buatSkripPopup(
+        id: Int,
+        judul: String,
+        isi: String
+    ): String {
+
+        val judulJS = JSONObject.quote(judul)
+        val isiJS = JSONObject.quote(isi)
+
+        return """
+        (function(){
+          try {
+            function idDari(s) {
+              var h=0;
+              for(var i=0;i<s.length;i++){
+                h=(h*31+s.charCodeAt(i))|0;
+              }
+              return Math.abs(h)%2000000000+1;
+            }
+
+            function selisih(k) {
+              var a=new Date(k+'T00:00:00');
+              var b=new Date();
+              b.setHours(0,0,0,0);
+              return Math.round((a-b)/86400000);
+            }
+
+            var alarmId=$id;
+            var ditemukan=null;
+            var offset=0;
+
+            for(var i=0;i<localStorage.length;i++){
+              var key=localStorage.key(i);
+
+              if(!key || key.indexOf('jadwal_')!==0) continue;
+
+              var tanggal=key.substring(7);
+              var data=JSON.parse(localStorage.getItem(key)||'[]');
+
+              data.forEach(function(x){
+                if(idDari(tanggal+x.jam+x.nama)===alarmId){
+                  ditemukan=x;
+                  offset=selisih(tanggal);
+                }
+              });
+            }
+
+            if(!ditemukan){
+              var md=JSON.parse(
+                localStorage.getItem('agenda_mendatang')||'[]'
+              );
+
+              md.forEach(function(j){
+                if(idDari(j.tanggal+j.jam+j.nama)===alarmId){
+                  offset=selisih(j.tanggal);
+
+                  if(typeof masukkanMendatang==='function'){
+                    masukkanMendatang(offset);
+                  }
+
+                  var data=getData(offset);
+
+                  data.forEach(function(x){
+                    if(x.mendatangId==j.id){
+                      ditemukan=x;
+                    }
+                  });
+                }
+              });
+            }
+
+            hariAktif=offset;
+
+            if(ditemukan){
+              tampilkanPopup(ditemukan);
+            } else {
+              tampilkanPopup({
+                id:0,
+                jam:'',
+                nama:$judulJS,
+                ket:$isiJS,
+                durasi:0
+              });
+            }
+
+            var tutupAsli=tutupPopup;
+
+            tutupPopup=function(){
+              tutupAsli();
+              if(window.AndroidOverlay){
+                AndroidOverlay.tutupPopupOverlay();
+              }
+            };
+
+          } catch(e) {
+            console.log('Popup Android:',e);
+          }
+        })();
+        """.trimIndent()
+    }
+
+    private fun hapusWebView() {
         try {
-            popupView?.let {
+            webView?.let {
                 windowManager?.removeView(it)
+                it.stopLoading()
+                it.destroy()
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
 
-        popupView = null
-    }
-
-    private fun tutupPopup() {
-        stopForeground(true)
-        stopSelf()
+        webView = null
     }
 
     override fun onDestroy() {
-        hapusPopup()
+        hapusWebView()
 
         try {
             wakeLock?.let {
