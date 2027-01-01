@@ -947,26 +947,58 @@ function tambahMakan(){
 function hapusMakan(i){var s=getSehatHariIni();s.makan.splice(i,1);saveSehatHariIni(s);renderSehat();}
 
 function updateStatusNotif(){
-  var el=document.getElementById('statusNotif');
-  try{
-    if(!('Notification' in window)){el.innerText='Tidak didukung';return;}
-    el.innerText=Notification.permission==='granted'?'Aktif ✓':Notification.permission==='denied'?'Ditolak':'Belum aktif';
-  }catch(e){el.innerText='Buka dari link GitHub Pages';}
-}
-async function aktifkanNotifikasi(){
-  try{
-    if(!('Notification' in window))return alert('Tidak didukung.');
-    if(Notification.permission==='denied'){
-      alert('Notifikasi pernah ditolak.\n\n1. Ketuk ikon gembok di kiri alamat web\n2. Setelan Situs\n3. Notifikasi, pilih Izinkan\n4. Refresh');
+  var el = document.getElementById('statusNotif');
+
+  try {
+    if (window.Android &&
+        typeof Android.statusIzinOverlay === 'function') {
+      el.innerText = Android.statusIzinOverlay()
+        ? 'Izin popup aktif ✓'
+        : 'Belum diizinkan — ketuk untuk mengaktifkan';
       return;
     }
-    var p=await Notification.requestPermission();
-    updateStatusNotif();
-    if(p==='granted'){
-      try{new Notification('Notifikasi Aktif ✓',{body:'Pengingat Tumbuh aktif.'});}catch(e){}
-      toast('Notifikasi aktif');
+
+    if (!('Notification' in window)) {
+      el.innerText = 'Notifikasi browser tidak tersedia';
+      return;
     }
-  }catch(e){alert('Notifikasi hanya jalan dari link HTTPS.');}
+
+    el.innerText = Notification.permission === 'granted'
+      ? 'Aktif ✓'
+      : Notification.permission === 'denied'
+        ? 'Ditolak'
+        : 'Belum aktif';
+
+  } catch(e) {
+    el.innerText = 'Periksa izin aplikasi';
+  }
+}
+
+function aktifkanNotifikasi(){
+  try {
+    if (window.Android &&
+        typeof Android.bukaPengaturanOverlay === 'function') {
+
+      if (Android.statusIzinOverlay()) {
+        alert('Izin popup sudah aktif ✓');
+      } else {
+        Android.bukaPengaturanOverlay();
+      }
+
+      return;
+    }
+
+    if (!('Notification' in window)) {
+      return alert('Notifikasi browser tidak didukung.');
+    }
+
+    Notification.requestPermission().then(function(){
+      updateStatusNotif();
+    });
+
+  } catch(e) {
+    alert('Tidak dapat membuka pengaturan izin.');
+  }
 }
 function tesBunyi(){bunyi();tampilkanPopup({id:0,jam:jamSekarang(),nama:'Tes Pengingat',ket:'Popup',durasi:0});}
 function eksporData(){
@@ -1011,9 +1043,19 @@ function popupMulai(){if(popupId)setMulai(popupId);tutupPopup();}
 function popupSelesai(){if(popupId)setSelesai(popupId);tutupPopup();}
 function popupTunda(){
   if(popupId){
-    var data=getData(0),d=cari(data,popupId);
-    if(d){d.jam=keJam(keMenit(d.jam)+10);d.ketStatus='Ditunda ke '+d.jam;saveData(0,data);render();}
+    var data = getData(hariAktif);
+    var d = cari(data, popupId);
+
+    if(d){
+      d.jam = keJam(keMenit(d.jam) + 10);
+      d.status = 'belum';
+      d.ketStatus = 'Ditunda ke ' + d.jam;
+
+      saveData(hariAktif, data);
+      render();
+    }
   }
+
   tutupPopup();
 }
 var sudahDiingatkan={};
